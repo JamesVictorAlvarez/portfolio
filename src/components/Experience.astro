@@ -1,4 +1,8 @@
 ---
+import { Image } from "astro:assets";
+import udem from "../assets/udem.png";
+import mrControl from "../assets/mr_control_logo.jpg";
+
 const items = [
   {
     role: { en: "AI Developer Intern", fr: "Stagiaire développeur IA" },
@@ -21,7 +25,7 @@ const items = [
     role: { en: "Full Stack Developer (Team Lead)", fr: "Développeur Full Stack (chef d'équipe)" },
     org: "Université de Montréal",
     period: { en: "Feb 2026 – Aug 2026", fr: "févr. 2026 – août 2026" },
-    logo: "/udem.png",
+    logo: udem,
     points: {
       en: [
         "Built an AI-powered eLearning platform from scratch as primary engineer across frontend, backend, and AI layers.",
@@ -41,7 +45,7 @@ const items = [
     role: { en: "Software Engineering Intern", fr: "Stagiaire en génie logiciel" },
     org: "MR Control Systems International",
     period: { en: "May 2024 – Aug 2024", fr: "mai 2024 – août 2024" },
-    logo: "/mr_control_logo.jpg",
+    logo: mrControl,
     points: {
       en: [
         "Built and deployed IoT automation dashboards that consolidated real-time device telemetry into a single operational interface.",
@@ -77,7 +81,7 @@ const items = [
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div class="w-11 h-11 relative overflow-hidden flex-shrink-0 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center group-hover:border-[var(--accent)] transition-all duration-300">
             {e.logo ? (
-              <img src={e.logo} alt={e.org} class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-300" />
+              <Image src={e.logo} alt={e.org} width={88} height={88} class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-300" />
             ) : (
               <span class="text-xs font-bold text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">{e.org.split(" ").slice(0, 2).map(n => n[0]).join("")}</span>
             )}

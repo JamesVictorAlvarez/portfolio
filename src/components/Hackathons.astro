@@ -1,10 +1,17 @@
 ---
+import { Image } from "astro:assets";
+import conuhacks10 from "../assets/conuhacks10.png";
+import udemGame from "../assets/UdeM_game.png";
+import conuhacks9 from "../assets/conuhacks9.png";
+import jachacks from "../assets/jachacks.png";
+import dingo from "../assets/dingo.png";
+
 const items = [
   {
     role: "ConUHacks X",
     org: "Concordia University",
     period: { en: "Feb 2026", fr: "Fév 2026" },
-    logo: "/conuhacks10.png",
+    logo: conuhacks10,
     points: {
       en: [
         "Engineered a custom web agent to autonomously drop out.",
@@ -20,7 +27,7 @@ const items = [
     role: "GameJam UdeM",
     org: "Université de Montréal",
     period: { en: "May 2025", fr: "Mai 2025" },
-    logo: "/UdeM_game.png",
+    logo: udemGame,
     points: {
       en: [
         "Designed and developed an educational 3D game that helps teachers understand how students feel and learn through interactive level-based experiences.",
@@ -36,7 +43,7 @@ const items = [
     role: "ConUHacks IX",
     org: "Concordia University",
     period: { en: "Feb 2025", fr: "Fév 2025" },
-    logo: "/conuhacks9.png",
+    logo: conuhacks9,
     points: {
       en: [
         "Implemented a first-person ray-casting engine from scratch in C++ using SDL2 for rendering and real-time graphics.",
@@ -52,7 +59,7 @@ const items = [
     role: "JACHacks",
     org: "John Abbott College",
     period: { en: "May 2024", fr: "Mai 2024" },
-    logo: "/jachacks.png",
+    logo: jachacks,
     points: {
       en: [
         "Winner of Valnet Mini Challenge.",
@@ -70,7 +77,7 @@ const items = [
     role: "GameJam DINGO",
     org: "Vanier College",
     period: { en: "Jan 2024", fr: "Jan 2024" },
-    logo: "/dingo.png",
+    logo: dingo,
     points: {
       en: [
         "Developed a 2D platformer in Unity where players use magic abilities that dynamically alter parkour mechanics and character effects.",
@@ -125,9 +132,12 @@ const isLeft = (i: number) => i % 2 === 0;
               </span>
 
               <div class={`flex items-center gap-4 ${left ? "md:flex-row-reverse" : ""}`}>
-                <img
+                <Image
                   src={e.logo}
                   alt={`${e.role} logo`}
+                  width={88}
+                  height={88}
+                  fit="inside"
                   class="w-11 h-11 rounded-lg object-contain shrink-0 opacity-80"
                 />
                 <div>

@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import me from "../assets/me.jpg";
 ---
 <section
   id="home"
@@ -64,11 +66,15 @@
 
   <div class="flex-shrink-0 md:mt-6" data-animate="6">
     <div class="relative w-56 h-56 md:w-72 md:h-72 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
-      <img
-        src="/me.jpg"
+      <Image
+        src={me}
         alt="James Victor Alvarez"
+        width={288}
+        height={288}
+        densities={[1, 2]}
         class="w-full h-full object-cover"
         loading="eager"
+        fetchpriority="high"
       />
     </div>
   </div>
