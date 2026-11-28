@@ -1,6 +1,5 @@
 ---
 import '../styles/globals.css';
-import Scrollbar from '../components/Scrollbar.astro';
 
 interface Props {
   title?: string;
@@ -17,7 +16,7 @@ const {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (function() {
         let saved = "dark";
@@ -69,6 +68,5 @@ const {
   <body class="relative bg-[var(--bg-main)] text-[var(--text-main)] overflow-x-hidden">
     <div class="fixed inset-0 -z-10 pointer-events-none bg-dither" />
     <slot />
-    <Scrollbar />
   </body>
 </html>

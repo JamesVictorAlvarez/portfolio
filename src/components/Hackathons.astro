@@ -1,10 +1,32 @@
 ---
-const items = [
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import conuhacks10 from "../assets/conuhacks10.png";
+import udemGame from "../assets/UdeM_game.png";
+import conuhacks9 from "../assets/conuhacks9.png";
+import jachacks from "../assets/jachacks.png";
+import dingo from "../assets/dingo.png";
+
+type Localized = { en: string; fr: string };
+
+type Hackathon = {
+  role: string;
+  org: string;
+  year: number;
+  period: Localized;
+  logo: ImageMetadata;
+  logoCrop?: "left";
+  award?: Localized;
+  points: { en: string[]; fr: string[] };
+};
+
+const items: Hackathon[] = [
   {
     role: "ConUHacks X",
     org: "Concordia University",
+    year: 2026,
     period: { en: "Feb 2026", fr: "Fév 2026" },
-    logo: "/conuhacks10.png",
+    logo: conuhacks10,
     points: {
       en: [
         "Engineered a custom web agent to autonomously drop out.",
@@ -19,8 +41,10 @@ const items = [
   {
     role: "GameJam UdeM",
     org: "Université de Montréal",
+    year: 2025,
     period: { en: "May 2025", fr: "Mai 2025" },
-    logo: "/UdeM_game.png",
+    logo: udemGame,
+    logoCrop: "left",
     points: {
       en: [
         "Designed and developed an educational 3D game that helps teachers understand how students feel and learn through interactive level-based experiences.",
@@ -35,8 +59,9 @@ const items = [
   {
     role: "ConUHacks IX",
     org: "Concordia University",
+    year: 2025,
     period: { en: "Feb 2025", fr: "Fév 2025" },
-    logo: "/conuhacks9.png",
+    logo: conuhacks9,
     points: {
       en: [
         "Implemented a first-person ray-casting engine from scratch in C++ using SDL2 for rendering and real-time graphics.",
@@ -51,16 +76,16 @@ const items = [
   {
     role: "JACHacks",
     org: "John Abbott College",
+    year: 2024,
     period: { en: "May 2024", fr: "Mai 2024" },
-    logo: "/jachacks.png",
+    logo: jachacks,
+    award: { en: "Winner of Valnet Mini Challenge", fr: "Gagnant du mini-défi Valnet" },
     points: {
       en: [
-        "Winner of Valnet Mini Challenge.",
         "Built an AI-driven web-scraping system to measure news timeliness and implemented keyword extraction using NLP models.",
         "Automated data extraction from Excel sheets, GameRant articles, and Twitter posts, handling rate limits and structural differences across websites."
       ],
       fr: [
-        "Gagnant du mini-défi Valnet.",
         "Conçu un système de web-scraping alimenté par l'IA pour mesurer la fraîcheur de l'actualité et implémenté l'extraction de mots-clés à l'aide de modèles NLP.",
         "Automatisé l'extraction de données à partir de feuilles Excel, d'articles de GameRant et de publications Twitter, en gérant les limites de requêtes et les différences de structure des sites."
       ]
@@ -69,8 +94,9 @@ const items = [
   {
     role: "GameJam DINGO",
     org: "Vanier College",
+    year: 2024,
     period: { en: "Jan 2024", fr: "Jan 2024" },
-    logo: "/dingo.png",
+    logo: dingo,
     points: {
       en: [
         "Developed a 2D platformer in Unity where players use magic abilities that dynamically alter parkour mechanics and character effects.",
@@ -84,10 +110,13 @@ const items = [
   }
 ];
 
-const isLeft = (i: number) => i % 2 === 0;
+const years = [...new Set(items.map((e) => e.year))].map((year) => ({
+  year,
+  events: items.filter((e) => e.year === year)
+}));
 ---
 <section id="hackathons" class="section container-narrow">
-  <div class="mb-14 text-center" data-animate="15">
+  <div class="mb-6 text-center" data-animate="15">
     <p class="label mb-2">
       <span class="lang-en">Events & Competitions</span>
       <span class="lang-fr">Événements & Compétitions</span>
@@ -98,72 +127,121 @@ const isLeft = (i: number) => i % 2 === 0;
     </h2>
   </div>
 
-  <div class="relative">
-    <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-[var(--border)]" />
-    <div class="block md:hidden absolute left-[11px] top-0 bottom-0 w-px bg-[var(--border)]" />
+  <div class="spine relative">
+    {years.map(({ year, events }) => (
+      <div class="year flex flex-col items-center">
+        <span class="relative z-10 my-5 rounded-full border border-[var(--border)] bg-[var(--bg-main)] px-4 py-1 text-xs font-semibold tracking-widest text-[var(--accent)] tabular-nums">
+          {year}
+        </span>
 
-    <div class="flex flex-col gap-12 md:gap-16">
-      {items.map((e, i) => {
-        const left = isLeft(i);
+        <div class={`grid w-full gap-4 ${events.length > 1 ? "md:grid-cols-2" : "md:w-[calc(50%-0.5rem)]"}`}>
+          {events.map((e) => {
+            const index = items.indexOf(e);
+            return (
+              <article
+                data-animate={String(16 + index)}
+                class={`event card group relative z-10 w-full p-5 sm:px-6 ${e.award ? "is-winner" : ""}`}
+              >
+                <header class="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <div class="medallion flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-main)] p-1.5 transition-colors duration-300 group-hover:border-[var(--accent)]">
+                    <div class="flex h-full w-full items-center overflow-hidden">
+                      <Image
+                        src={e.logo}
+                        alt={`${e.role} logo`}
+                        width={e.logoCrop ? 360 : 96}
+                        height={96}
+                        fit="inside"
+                        class={`${e.logoCrop ? "h-[115%] w-auto max-w-none" : "h-full w-full object-contain"} opacity-90 transition-opacity duration-300 group-hover:opacity-100`}
+                      />
+                    </div>
+                  </div>
+                  <div class="min-w-[11rem] flex-1">
+                    <h3 class="text-base font-semibold leading-tight text-[var(--text-main)]">
+                      {e.role}
+                    </h3>
+                    <p class="mt-0.5 text-sm text-[var(--text-muted)]">
+                      {e.org}
+                      <span class="whitespace-nowrap">
+                        <span class="mx-1.5 opacity-50" aria-hidden="true">·</span>
+                        <span class="lang-en">{e.period.en}</span>
+                        <span class="lang-fr">{e.period.fr}</span>
+                      </span>
+                    </p>
+                  </div>
+                  {e.award && (
+                    <p class="award inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-[var(--accent-warn)]">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+                        <path d="M17 5h2.5a1.5 1.5 0 0 1 0 3H17M7 5H4.5a1.5 1.5 0 0 0 0 3H7" />
+                      </svg>
+                      <span class="lang-en">{e.award.en}</span>
+                      <span class="lang-fr">{e.award.fr}</span>
+                    </p>
+                  )}
+                </header>
 
-        return (
-          <div class="relative md:grid md:grid-cols-2 md:gap-10">
-            <span class="hidden md:block absolute left-1/2 top-3 w-3 h-3 -translate-x-1/2 rounded-full border-2 border-[var(--border)] bg-[var(--bg-main)] z-10 transition-colors duration-300" />
-            <span class="block md:hidden absolute left-[6px] top-[6px] w-[11px] h-[11px] rounded-full border-2 border-[var(--border)] bg-[var(--bg-main)] z-10 transition-colors duration-300" />
-
-            <div
-              data-animate={String(16 + i)}
-              class={`group pl-8 md:pl-0 ${
-                left
-                  ? "md:pr-10 md:text-right md:col-start-1 md:row-start-1"
-                  : "md:pl-10 md:text-left md:col-start-2 md:row-start-1"
-              }`}
-            >
-              <span class="inline-block text-[10px] uppercase tracking-widest font-semibold py-1 mb-3 text-[var(--accent)]">
-                <span class="lang-en">{e.period.en}</span>
-                <span class="lang-fr">{e.period.fr}</span>
-              </span>
-
-              <div class={`flex items-center gap-4 ${left ? "md:flex-row-reverse" : ""}`}>
-                <img
-                  src={e.logo}
-                  alt={`${e.role} logo`}
-                  class="w-11 h-11 rounded-lg object-contain shrink-0 opacity-80"
-                />
-                <div>
-                  <h3 class="text-lg font-semibold text-[var(--text-main)] leading-snug">
-                    {e.role}
-                  </h3>
-                  <p class="text-sm text-[var(--text-muted)] mt-0.5">
-                    {e.org}
-                  </p>
+                <div class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                  <div class="lang-en flex flex-col space-y-1.5">
+                    {e.points.en.map((pt) => <p>{pt}</p>)}
+                  </div>
+                  <div class="lang-fr flex flex-col space-y-1.5">
+                    {e.points.fr.map((pt) => <p>{pt}</p>)}
+                  </div>
                 </div>
-              </div>
-
-              <div class="mt-3 flex flex-col text-sm leading-relaxed">
-                <div class="lang-en flex flex-col space-y-2 text-[var(--text-muted)]">
-                  {e.points.en.map((pt) => <p>{pt}</p>)}
-                </div>
-                <div class="lang-fr flex flex-col space-y-2 text-[var(--text-muted)]">
-                  {e.points.fr.map((pt) => <p>{pt}</p>)}
-                </div>
-              </div>
-
-              <div
-                class={`hidden md:block mt-4 h-[2px] w-12 rounded-full bg-[var(--border)] group-hover:bg-[var(--accent)] transition-colors duration-300 ${
-                  left ? "ml-auto" : "mr-auto"
-                }`}
-              />
-            </div>
-
-            <div
-              class={`hidden md:block ${
-                left ? "md:col-start-2" : "md:col-start-1"
-              } md:row-start-1`}
-            />
-          </div>
-        );
-      })}
-    </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    ))}
   </div>
 </section>
+
+<style>
+  .spine::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -3rem;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--accent) 55%, var(--border)) 2.5rem,
+      var(--border) 30%,
+      var(--border) calc(100% - 4rem),
+      transparent
+    );
+  }
+
+  .year:first-child > span {
+    margin-top: 0;
+  }
+
+  .event {
+    transition: border-color 0.3s var(--ease-out), opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+
+  .event.visible:hover {
+    transform: translateY(-2px);
+  }
+
+  .is-winner .medallion {
+    border-color: color-mix(in srgb, var(--accent-warn) 60%, var(--border));
+  }
+
+  .award {
+    border-color: color-mix(in srgb, var(--accent-warn) 40%, transparent);
+    background-color: color-mix(in srgb, var(--accent-warn) 10%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event,
+    .event.visible:hover {
+      transition: border-color 0.3s;
+      transform: none;
+    }
+  }
+</style>

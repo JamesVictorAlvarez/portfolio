@@ -1,8 +1,10 @@
 ---
+import { Image } from "astro:assets";
+import me from "../assets/me.jpg";
 ---
 <section
   id="home"
-  class="section container-narrow pt-40 md:pt-32 pb-28 flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-16"
+  class="section container-narrow pt-40 md:pt-32 pb-12 flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-16"
 >
   <div class="flex-1 max-w-lg">
     <p class="label mb-4" data-animate="2">
@@ -64,11 +66,15 @@
 
   <div class="flex-shrink-0 md:mt-6" data-animate="6">
     <div class="relative w-56 h-56 md:w-72 md:h-72 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
-      <img
-        src="/me.jpg"
+      <Image
+        src={me}
         alt="James Victor Alvarez"
+        width={288}
+        height={288}
+        densities={[1, 2]}
         class="w-full h-full object-cover"
         loading="eager"
+        fetchpriority="high"
       />
     </div>
   </div>
@@ -135,7 +141,7 @@
     <!-- Body (PDF Viewer iframe) -->
     <div class="flex-1 w-full h-full overflow-hidden bg-[var(--bg-main)] rounded-b-xl">
       <iframe
-        src="/docs/james-alvarez-cv.pdf"
+        data-src="/docs/james-alvarez-cv.pdf"
         width="100%"
         height="100%"
         class="border-0 w-full h-full"
@@ -167,6 +173,8 @@
 
     function openModal(e?: Event) {
       if (!modal || !modalContent) return;
+      const viewer = modal.querySelector("iframe");
+      if (viewer && !viewer.getAttribute("src")) viewer.setAttribute("src", viewer.dataset.src ?? "");
       document.body.classList.add("overflow-hidden");
       modal.removeAttribute("inert");
       modal.setAttribute("aria-hidden", "false");

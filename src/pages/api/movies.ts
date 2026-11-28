@@ -1,19 +1,38 @@
 import type { APIRoute } from 'astro';
 import Parser from 'rss-parser';
 
+interface FeedItem {
+  title?: string;
+  link?: string;
+  content?: string;
+  pubDate?: string;
+  'letterboxd:watchedDate'?: string;
+}
+
+const httpsUrl = (value: string | null | undefined): string | null => {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+};
+
 export const GET: APIRoute = async () => {
   try {
-    const parser = new Parser({
+    const parser = new Parser<unknown, FeedItem>({
+      timeout: 5000,
       customFields: {
         item: ['letterboxd:watchedDate'],
       }
     });
     const feed = await parser.parseURL(`https://letterboxd.com/StepTesTed/rss/`);
 
-    const movies = feed.items.map((item: any) => {
+    const movies = feed.items.map((item) => {
       const content = item.content || "";
       const imgMatch = content.match(/<img[^>]+src="([^">]+)"/);
-      let posterUrl = imgMatch ? imgMatch[1] : null;
+      const posterUrl = httpsUrl(imgMatch?.[1]);
 
       const ratingMatch = item.title?.match(/ - (★+½?)/);
       const rating = ratingMatch ? ratingMatch[1] : null;
@@ -37,18 +56,17 @@ export const GET: APIRoute = async () => {
 
       return {
         title: finalTitle,
-        link: item.link || "",
+        link: httpsUrl(item.link),
         posterUrl,
         rating,
-        id: item.guid || item.link || Math.random().toString(),
         watchedDate,
         timestamp,
       };
     });
 
     const filtered = movies
-      .filter((m: any) => m.posterUrl)
-      .sort((a: any, b: any) => b.timestamp - a.timestamp);
+      .filter((m) => m.posterUrl && m.link)
+      .sort((a, b) => b.timestamp - a.timestamp);
 
     return new Response(JSON.stringify(filtered), {
       status: 200,

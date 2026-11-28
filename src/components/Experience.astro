@@ -1,38 +1,99 @@
 ---
-const items = [
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import udem from "../assets/udem.png";
+import mrControl from "../assets/mr_control_logo.jpg";
+import intact from "../assets/intact_logo.svg";
+
+type Localized = { en: string; fr: string };
+
+type Role = {
+  role: Localized;
+  org: string;
+  location: string;
+  logo: ImageMetadata;
+  period: Localized;
+  start: string;
+  end: string;
+  points: { en: string[]; fr: string[] };
+};
+
+const emphasis = (text: string) =>
+  text.split("**").map((part, i) => ({ part, bold: i % 2 === 1 }));
+
+const items: Role[] = [
   {
-    role: { en: "Full Stack Developer", fr: "Développeur Full Stack" },
-    org: "Université de Montréal",
-    period: { en: "Feb 2026 - Present", fr: "Fév 2026 - Présent" },
-    logo: "/udem.png",
+    role: { en: "AI Developer Intern", fr: "Stagiaire développeur IA" },
+    org: "Intact Financial Corporation",
+    location: "Montréal, QC",
+    logo: intact,
+    period: { en: "Sept 2026 – Dec 2026", fr: "sept. 2026 – déc. 2026" },
+    start: "2026-09",
+    end: "2026-12",
     points: {
       en: [
-        "Designed and built Elearning platform.",
-        "Managed task delegation as a team lead."
+        "Owned a multi-agent system (**Python, LangGraph**) that automates ticket intake for the Enterprise Architecture, Procurement, and Security teams, and deployed it to production on **AWS Bedrock AgentCore**.",
+        "Cut ticket processing time by **78%** with human review kept in the loop, and improved duplicate-ticket detection to reduce redundant requests.",
+        "Improved the orchestrator agent to reach **~95% agreement** with expert responses."
       ],
       fr: [
-        "Conçu et développé une plateforme d'apprentissage en ligne (E-learning).",
-        "Géré la délégation des tâches en tant que chef d'équipe."
+        "Pris en charge un système multi-agents (**Python, LangGraph**) qui automatise la réception des tickets pour les équipes d'architecture d'entreprise, d'approvisionnement et de sécurité, et déployé en production sur **AWS Bedrock AgentCore**.",
+        "Réduit le temps de traitement des tickets de **78 %** tout en gardant une révision humaine dans la boucle, et amélioré la détection des tickets en double pour limiter les demandes redondantes.",
+        "Amélioré l'agent orchestrateur pour atteindre **environ 95 % de concordance** avec les réponses des experts."
       ]
     }
   },
   {
-    role: { en: "Software Intern", fr: "Stagiaire Logiciel" },
-    org: "MR Control Systems International",
-    period: { en: "May – Aug 2024", fr: "Mai – Août 2024" },
-    logo: "/mr_control_logo.jpg",
+    role: { en: "Full Stack Developer (Team Lead)", fr: "Développeur Full Stack (chef d'équipe)" },
+    org: "Université de Montréal",
+    location: "Montréal, QC",
+    period: { en: "Feb 2026 – Aug 2026", fr: "févr. 2026 – août 2026" },
+    start: "2026-02",
+    end: "2026-08",
+    logo: udem,
     points: {
       en: [
-        "Built IoT automation dashboards.",
-        "Integrated Sinolta data sources; improved ops efficiency."
+        "Built an AI-powered eLearning platform from scratch as primary engineer across frontend, backend, and AI layers.",
+        "Led a **6-person cross-functional team** of artists and a developer intern, running sprints and task delegation.",
+        "Developed responsive, accessible UI components that reduced onboarding friction for new users.",
+        "Implemented modular backend services for dynamic content delivery and user progress tracking."
       ],
       fr: [
-        "Conçu des tableaux de bord d'automatisation IoT.",
-        "Intégré des sources de données Sinolta ; amélioré l'efficacité opérationnelle."
+        "Conçu de A à Z une plateforme d'apprentissage en ligne propulsée par l'IA, à titre d'ingénieur principal sur les couches frontend, backend et IA.",
+        "Dirigé une **équipe interdisciplinaire de 6 personnes** composée d'artistes et d'un stagiaire développeur, en animant les sprints et en déléguant les tâches.",
+        "Développé des composants d'interface réactifs et accessibles qui ont réduit les frictions à l'intégration des nouveaux utilisateurs.",
+        "Mis en œuvre des services backend modulaires pour la diffusion dynamique de contenu et le suivi de la progression des utilisateurs."
+      ]
+    }
+  },
+  {
+    role: { en: "Software Engineering Intern", fr: "Stagiaire en génie logiciel" },
+    org: "MR Control Systems International",
+    location: "Montréal, QC",
+    period: { en: "May 2024 – Aug 2024", fr: "mai 2024 – août 2024" },
+    start: "2024-05",
+    end: "2024-08",
+    logo: mrControl,
+    points: {
+      en: [
+        "Built and deployed IoT automation dashboards that consolidated real-time device telemetry into a single operational interface.",
+        "Integrated Sinolta data sources into the dashboard pipeline, reducing manual reporting for operations teams."
+      ],
+      fr: [
+        "Conçu et déployé des tableaux de bord d'automatisation IoT qui regroupaient la télémétrie des appareils en temps réel dans une seule interface opérationnelle.",
+        "Intégré des sources de données Sinolta au pipeline des tableaux de bord, réduisant la production manuelle de rapports pour les équipes des opérations."
       ]
     }
   }
 ];
+
+const yearMonth = (iso: string) => iso.split("-").map(Number);
+
+const roles = items.map((e) => {
+  const [sy, sm] = yearMonth(e.start);
+  const [ey, em] = yearMonth(e.end);
+  return { ...e, months: (ey - sy) * 12 + em - sm + 1 };
+});
 ---
 <section id="experience" class="section container-narrow">
   <div class="mb-10" data-animate="7">
@@ -46,45 +107,199 @@ const items = [
     </h2>
   </div>
 
-  <div class="flex flex-col space-y-10">
-    {items.map((e, i) => (
-      <div
-        data-animate={String(8 + i)}
-        class="relative group border-l-2 border-[var(--border)] pl-6 hover:border-[var(--accent)] transition-colors duration-300"
-      >
-        <span class="absolute -left-[5px] top-6 w-2 h-2 rounded-full bg-[var(--border)] group-hover:bg-[var(--accent)] transition-colors duration-300" />
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div class="w-11 h-11 relative overflow-hidden flex-shrink-0 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center group-hover:border-[var(--accent)] transition-all duration-300">
-            {e.logo ? (
-              <img src={e.logo} alt={e.org} class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-300" />
-            ) : (
-              <span class="text-xs font-bold text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">{e.org.split(" ").slice(0, 2).map(n => n[0]).join("")}</span>
-            )}
-          </div>
-          <div class="flex flex-col">
-            <h3 class="text-base font-semibold text-[var(--text-main)] leading-tight">
-              <span class="lang-en">{e.role.en}</span>
-              <span class="lang-fr">{e.role.fr}</span>
-            </h3>
-            <span class="text-sm text-[var(--text-muted)] mt-0.5">
-              {e.org}
-            </span>
-          </div>
-          <span class="muted ml-auto text-xs font-medium tabular-nums pl-4 pt-1">
-            <span class="lang-en">{e.period.en}</span>
-            <span class="lang-fr">{e.period.fr}</span>
+  <ol class="timeline relative" data-animate="8">
+    <span class="rail" aria-hidden="true"></span>
+    {roles.map((e, i) => (
+      <li class={`entry group relative ${i === 0 ? "is-latest" : ""}`}>
+        <span class="node" aria-hidden="true"></span>
+
+        <div class="flex items-start gap-4">
+          <span class="logo">
+            <Image src={e.logo} alt={e.org} width={112} height={112} class="h-full w-full object-cover" />
           </span>
-        </div>
-        
-        <div class="mt-4 flex flex-col text-sm leading-relaxed">
-          <div class="lang-en flex flex-col space-y-2 text-[var(--text-muted)]">
-            {e.points.en.map((pt) => <p>{pt}</p>)}
+
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="text-lg font-semibold leading-snug tracking-tight text-[var(--text-main)]">
+                <span class="lang-en">{e.role.en}</span>
+                <span class="lang-fr">{e.role.fr}</span>
+              </h3>
+              <time datetime={e.start} class="period">
+                <span class="lang-en">{e.period.en}</span>
+                <span class="lang-fr">{e.period.fr}</span>
+              </time>
+            </div>
+
+            <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span class="font-medium text-[var(--accent)]">{e.org}</span>
+              <span class="meta">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+                {e.location}
+              </span>
+              <span class="meta">
+                <span class="lang-en">{e.months} mo</span>
+                <span class="lang-fr">{e.months} mois</span>
+              </span>
+            </p>
           </div>
-          <div class="lang-fr flex flex-col space-y-2 text-[var(--text-muted)]">
-            {e.points.fr.map((pt) => <p>{pt}</p>)}
-          </div>
         </div>
-      </div>
+
+        {(["en", "fr"] as const).map((lang) => (
+          <ul class={`lang-${lang} points mt-4 flex flex-col gap-2 text-sm leading-relaxed text-[var(--text-muted)]`}>
+            {e.points[lang].map((pt) => (
+              <li>{emphasis(pt).map(({ part, bold }) => bold ? <strong class="font-semibold text-[var(--text-main)]">{part}</strong> : part)}</li>
+            ))}
+          </ul>
+        ))}
+      </li>
     ))}
-  </div>
+  </ol>
 </section>
+
+<style>
+  .timeline {
+    --gutter: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+    padding-left: var(--gutter);
+  }
+
+  /* One continuous rail, bright at the latest role and fading toward the oldest, so the order reads as a progression. */
+  .rail {
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 5px;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 35%, var(--border)) 45%, var(--border));
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 1100ms var(--ease-out) 150ms;
+  }
+
+  .timeline.visible .rail {
+    transform: scaleY(1);
+  }
+
+  .node {
+    position: absolute;
+    top: 1.1rem;
+    left: calc(var(--gutter) * -1);
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    border: 2px solid var(--border);
+    background: var(--bg-main);
+    transition: border-color 300ms var(--ease-out), background-color 300ms var(--ease-out), transform 300ms var(--ease-out);
+  }
+
+  .is-latest .node {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .entry:hover .node {
+    border-color: var(--accent);
+    transform: scale(1.15);
+  }
+
+  .logo {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
+  }
+
+  .entry:hover .logo {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .period {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .is-latest .period {
+    color: var(--text-main);
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+
+  .points {
+    padding-left: calc(3rem + 1rem);
+  }
+
+  .points li {
+    position: relative;
+    padding-left: 1.125rem;
+  }
+
+  .points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.5rem;
+    height: 1px;
+    background: var(--text-muted);
+    opacity: 0.6;
+    transition: width 300ms var(--ease-out), background-color 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  }
+
+  .entry:hover .points li::before {
+    width: 0.75rem;
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  @media (max-width: 639px) {
+    .timeline {
+      --gutter: 1.5rem;
+      gap: 2.25rem;
+    }
+
+    .points {
+      padding-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail {
+      transform: none;
+      transition: none;
+    }
+
+    .node,
+    .logo,
+    .points li::before {
+      transition: none;
+    }
+  }
+</style>
