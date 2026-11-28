@@ -52,7 +52,7 @@ const SECTIONS = ["home", "experience", "hackathons", "projects", "hobbies"];
         updateActive(ids[ids.length - 1]);
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     const handleHashChange = () => {
       const hash = window.location.hash.replace("#", "");
