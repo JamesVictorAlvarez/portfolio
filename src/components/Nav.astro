@@ -49,17 +49,10 @@ const LINKS = [
       el.addEventListener("mouseleave", () => el.style.transform = "scale(1)");
     });
 
-    const scrollbarLinks = document.querySelectorAll("[data-section-link]");
-    const scrollbarSpy = document.getElementById("scrollbar-spy");
+    const ids = Array.from(navLinks).map((l) => l.getAttribute("data-nav-item") || "");
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
 
-    const updateNavActive = () => {
-      let activeId = "";
-      scrollbarLinks.forEach((l) => {
-        if (l.classList.contains("bg-[var(--accent)]")) {
-          activeId = l.getAttribute("data-section-link") || "";
-        }
-      });
-      
+    const updateNavActive = (activeId: string) => {
       navLinks.forEach((nl) => {
         const id = nl.getAttribute("data-nav-item");
         if (id === activeId) {
@@ -70,14 +63,27 @@ const LINKS = [
       });
     };
 
-    const target = scrollbarSpy || document.body;
-    const observer = new MutationObserver(updateNavActive);
-    observer.observe(target, { 
-      subtree: true, 
-      attributes: true, 
-      attributeFilter: ["class"] 
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) updateNavActive(visible.target.id);
+    }, {
+      threshold: [0.15, 0.3, 0.45, 0.6],
+      rootMargin: "-15% 0px -45% 0px"
     });
-    
-    updateNavActive();
+    sections.forEach((s) => observer.observe(s));
+
+    window.addEventListener("scroll", () => {
+      const atBottom = document.body.scrollHeight - (window.scrollY + window.innerHeight) < 5;
+      if (atBottom) updateNavActive(ids[ids.length - 1]);
+    }, { passive: true });
+
+    const syncWithHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (ids.includes(hash)) updateNavActive(hash);
+    };
+    window.addEventListener("hashchange", syncWithHash);
+    syncWithHash();
   }
 </script>
