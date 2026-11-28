@@ -172,53 +172,50 @@ const songs = [
       return "Visionné le " + formatted;
     }
 
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
     function renderMovieCard(m: Movie, showDate = false, lang = "en") {
-      const safeTitle = m.title.replace(/"/g, '&quot;');
-      const displayDate = showDate && m.watchedDate ? formatWatchDate(m.watchedDate, lang) : "";
-      return `
-        <a
-          href="${m.link}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex flex-col gap-1.5 group no-underline text-[var(--text-main)] hover:text-[var(--accent)]"
-        >
-          <div class="relative aspect-[2/3] overflow-hidden rounded-lg border border-[var(--border)] group-hover:border-[var(--accent)] transition-all duration-300">
-            <img
-              src="${m.posterUrl}"
-              alt="${safeTitle}"
-              class="w-full h-full object-cover"
-              loading="lazy"
-            />
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <span class="text-[11px] font-semibold leading-tight line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
-              ${safeTitle}
-            </span>
-            <div class="flex flex-col gap-0.5">
-              ${m.rating ? `<span class="text-[10px] text-[var(--accent-warn)]">${m.rating}</span>` : ''}
-              ${showDate && m.watchedDate ? `<span class="text-[9px] text-[var(--text-muted)] font-normal">${displayDate}</span>` : ''}
-            </div>
-          </div>
-        </a>
-      `;
+      const card = el("a", "flex flex-col gap-1.5 group no-underline text-[var(--text-main)] hover:text-[var(--accent)]");
+      card.setAttribute("href", m.link);
+      card.setAttribute("target", "_blank");
+      card.setAttribute("rel", "noopener noreferrer");
+
+      const poster = el("div", "relative aspect-[2/3] overflow-hidden rounded-lg border border-[var(--border)] group-hover:border-[var(--accent)] transition-all duration-300");
+      const img = el("img", "w-full h-full object-cover");
+      img.setAttribute("src", m.posterUrl);
+      img.setAttribute("alt", m.title);
+      img.setAttribute("loading", "lazy");
+      poster.append(img);
+
+      const meta = el("div", "flex flex-col gap-0.5");
+      const title = el("span", "text-[11px] font-semibold leading-tight line-clamp-1 group-hover:text-[var(--accent)] transition-colors", m.title);
+      const details = el("div", "flex flex-col gap-0.5");
+      if (m.rating) details.append(el("span", "text-[10px] text-[var(--accent-warn)]", m.rating));
+      if (showDate && m.watchedDate) {
+        details.append(el("span", "text-[9px] text-[var(--text-muted)] font-normal", formatWatchDate(m.watchedDate, lang)));
+      }
+      meta.append(title, details);
+
+      card.append(poster, meta);
+      return card;
     }
 
     function populateGrids() {
       if (!container || !modalContainer) return;
       const lang = document.documentElement.getAttribute("lang") || "en";
       if (!movies || movies.length === 0) {
-        const errMsg = lang === "fr"
-          ? `<p class="text-sm text-[var(--text-muted)] col-span-full">Échec du chargement des films.</p>`
-          : `<p class="text-sm text-[var(--text-muted)] col-span-full">Failed to load movies.</p>`;
-        container.innerHTML = errMsg;
-        modalContainer.innerHTML = errMsg;
+        const message = lang === "fr" ? "Échec du chargement des films." : "Failed to load movies.";
+        container.replaceChildren(el("p", "text-sm text-[var(--text-muted)] col-span-full", message));
+        modalContainer.replaceChildren(el("p", "text-sm text-[var(--text-muted)] col-span-full", message));
         return;
       }
-      // Render first 6 movies on the main page
-      container.innerHTML = movies.slice(0, 6).map((m) => renderMovieCard(m, false, lang)).join("");
-
-      // Render all movies in the modal
-      modalContainer.innerHTML = movies.map((m) => renderMovieCard(m, true, lang)).join("");
+      container.replaceChildren(...movies.slice(0, 6).map((m) => renderMovieCard(m, false, lang)));
+      modalContainer.replaceChildren(...movies.map((m) => renderMovieCard(m, true, lang)));
     }
 
     function updateAriaLabels() {
@@ -314,6 +311,7 @@ const songs = [
     // Load data
     try {
       const res = await fetch("/api/movies");
+      if (!res.ok) throw new Error(`/api/movies responded ${res.status}`);
       movies = await res.json();
       populateGrids();
       updateAriaLabels();
