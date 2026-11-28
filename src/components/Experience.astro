@@ -4,6 +4,9 @@ import udem from "../assets/udem.png";
 import mrControl from "../assets/mr_control_logo.jpg";
 import intact from "../assets/intact_logo.svg";
 
+const emphasis = (text: string) =>
+  text.split("**").map((part, i) => ({ part, bold: i % 2 === 1 }));
+
 const items = [
   {
     role: { en: "AI Developer Intern", fr: "Stagiaire développeur IA" },
@@ -12,14 +15,14 @@ const items = [
     period: { en: "Sept 2026 – Dec 2026", fr: "sept. 2026 – déc. 2026" },
     points: {
       en: [
-        "Owned a multi-agent system (Python, LangGraph) that automates ticket intake for the Enterprise Architecture, Procurement, and Security teams, and deployed it to production on AWS Bedrock AgentCore.",
-        "Cut ticket processing time by 78% with human review kept in the loop, and improved duplicate-ticket detection to reduce redundant requests.",
-        "Improved the orchestrator agent to reach ~95% agreement with expert responses."
+        "Owned a multi-agent system (**Python, LangGraph**) that automates ticket intake for the Enterprise Architecture, Procurement, and Security teams, and deployed it to production on **AWS Bedrock AgentCore**.",
+        "Cut ticket processing time by **78%** with human review kept in the loop, and improved duplicate-ticket detection to reduce redundant requests.",
+        "Improved the orchestrator agent to reach **~95% agreement** with expert responses."
       ],
       fr: [
-        "Pris en charge un système multi-agents (Python, LangGraph) qui automatise la réception des tickets pour les équipes d'architecture d'entreprise, d'approvisionnement et de sécurité, et déployé en production sur AWS Bedrock AgentCore.",
-        "Réduit le temps de traitement des tickets de 78 % tout en gardant une révision humaine dans la boucle, et amélioré la détection des tickets en double pour limiter les demandes redondantes.",
-        "Amélioré l'agent orchestrateur pour atteindre environ 95 % de concordance avec les réponses des experts."
+        "Pris en charge un système multi-agents (**Python, LangGraph**) qui automatise la réception des tickets pour les équipes d'architecture d'entreprise, d'approvisionnement et de sécurité, et déployé en production sur **AWS Bedrock AgentCore**.",
+        "Réduit le temps de traitement des tickets de **78 %** tout en gardant une révision humaine dans la boucle, et amélioré la détection des tickets en double pour limiter les demandes redondantes.",
+        "Amélioré l'agent orchestrateur pour atteindre **environ 95 % de concordance** avec les réponses des experts."
       ]
     }
   },
@@ -31,13 +34,13 @@ const items = [
     points: {
       en: [
         "Built an AI-powered eLearning platform from scratch as primary engineer across frontend, backend, and AI layers.",
-        "Led a 6-person cross-functional team of artists and a developer intern, running sprints and task delegation.",
+        "Led a **6-person cross-functional team** of artists and a developer intern, running sprints and task delegation.",
         "Developed responsive, accessible UI components that reduced onboarding friction for new users.",
         "Implemented modular backend services for dynamic content delivery and user progress tracking."
       ],
       fr: [
         "Conçu de A à Z une plateforme d'apprentissage en ligne propulsée par l'IA, à titre d'ingénieur principal sur les couches frontend, backend et IA.",
-        "Dirigé une équipe interdisciplinaire de 6 personnes composée d'artistes et d'un stagiaire développeur, en animant les sprints et en déléguant les tâches.",
+        "Dirigé une **équipe interdisciplinaire de 6 personnes** composée d'artistes et d'un stagiaire développeur, en animant les sprints et en déléguant les tâches.",
         "Développé des composants d'interface réactifs et accessibles qui ont réduit les frictions à l'intégration des nouveaux utilisateurs.",
         "Mis en œuvre des services backend modulaires pour la diffusion dynamique de contenu et le suivi de la progression des utilisateurs."
       ]
@@ -105,10 +108,10 @@ const items = [
         
         <div class="mt-4 flex flex-col text-sm leading-relaxed">
           <div class="lang-en flex flex-col space-y-2 text-[var(--text-muted)]">
-            {e.points.en.map((pt) => <p>{pt}</p>)}
+            {e.points.en.map((pt) => <p>{emphasis(pt).map(({ part, bold }) => bold ? <strong class="font-semibold text-[var(--text-main)]">{part}</strong> : part)}</p>)}
           </div>
           <div class="lang-fr flex flex-col space-y-2 text-[var(--text-muted)]">
-            {e.points.fr.map((pt) => <p>{pt}</p>)}
+            {e.points.fr.map((pt) => <p>{emphasis(pt).map(({ part, bold }) => bold ? <strong class="font-semibold text-[var(--text-main)]">{part}</strong> : part)}</p>)}
           </div>
         </div>
       </div>
