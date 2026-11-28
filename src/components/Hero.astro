@@ -141,7 +141,7 @@ import me from "../assets/me.jpg";
     <!-- Body (PDF Viewer iframe) -->
     <div class="flex-1 w-full h-full overflow-hidden bg-[var(--bg-main)] rounded-b-xl">
       <iframe
-        src="/docs/james-alvarez-cv.pdf"
+        data-src="/docs/james-alvarez-cv.pdf"
         width="100%"
         height="100%"
         class="border-0 w-full h-full"
@@ -173,6 +173,8 @@ import me from "../assets/me.jpg";
 
     function openModal(e?: Event) {
       if (!modal || !modalContent) return;
+      const viewer = modal.querySelector("iframe");
+      if (viewer && !viewer.getAttribute("src")) viewer.setAttribute("src", viewer.dataset.src ?? "");
       document.body.classList.add("overflow-hidden");
       modal.removeAttribute("inert");
       modal.setAttribute("aria-hidden", "false");
