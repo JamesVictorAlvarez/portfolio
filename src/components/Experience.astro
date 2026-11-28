@@ -110,7 +110,7 @@ const roles = items.map((e) => {
   <ol class="timeline relative" data-animate="8">
     <span class="rail" aria-hidden="true"></span>
     {roles.map((e, i) => (
-      <li class={`entry group relative ${i === 0 ? "is-latest" : ""}`} style={`--i:${i}`}>
+      <li class={`entry group relative ${i === 0 ? "is-latest" : ""}`}>
         <span class="node" aria-hidden="true"></span>
 
         <div class="flex items-start gap-4">
@@ -140,12 +140,6 @@ const roles = items.map((e) => {
                 <span class="lang-en">{e.months} mo</span>
                 <span class="lang-fr">{e.months} mois</span>
               </span>
-              {i === 0 && (
-                <span class="latest">
-                  <span class="lang-en">Latest</span>
-                  <span class="lang-fr">Plus récent</span>
-                </span>
-              )}
             </p>
           </div>
         </div>
@@ -257,16 +251,6 @@ const roles = items.map((e) => {
     height: 0.75rem;
   }
 
-  .latest {
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    padding: 0.0625rem 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--accent);
-  }
 
   .points {
     padding-left: calc(3rem + 1rem);
