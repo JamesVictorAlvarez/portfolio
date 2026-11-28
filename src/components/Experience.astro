@@ -89,15 +89,10 @@ const items: Role[] = [
 
 const yearMonth = (iso: string) => iso.split("-").map(Number);
 
-const roles = items.map((e, i) => {
+const roles = items.map((e) => {
   const [sy, sm] = yearMonth(e.start);
   const [ey, em] = yearMonth(e.end);
-  return {
-    ...e,
-    tab: `role-tab-${i}`,
-    panel: `role-panel-${i}`,
-    months: (ey - sy) * 12 + em - sm + 1
-  };
+  return { ...e, months: (ey - sy) * 12 + em - sm + 1 };
 });
 ---
 <section id="experience" class="section container-narrow">
@@ -106,107 +101,180 @@ const roles = items.map((e, i) => {
       <span class="lang-en">Background</span>
       <span class="lang-fr">Parcours</span>
     </p>
-    <h2 id="experience-heading" class="h2">
+    <h2 class="h2">
       <span class="lang-en">Experience</span>
       <span class="lang-fr">Expérience</span>
     </h2>
   </div>
 
-  <div class="roles" data-roles data-animate="8">
-    <div class="tablist" role="tablist" aria-labelledby="experience-heading" aria-orientation="vertical">
-      <span class="indicator" data-indicator aria-hidden="true"></span>
-      {roles.map((e, i) => (
-        <button
-          type="button"
-          role="tab"
-          id={e.tab}
-          aria-controls={e.panel}
-          aria-selected={i === 0 ? "true" : "false"}
-          tabindex={i === 0 ? 0 : -1}
-          class="tab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-        >
-          <span class="logo">
-            <Image src={e.logo} alt="" width={96} height={96} class="h-full w-full object-cover" />
-          </span>
-          <span class="tab-text">
-            <span class="title">
-              <span class="lang-en">{e.role.en}</span>
-              <span class="lang-fr">{e.role.fr}</span>
-            </span>
-            <span class="org">{e.org}</span>
-            <span class="meta">
-              <span class="place">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-                {e.location}
-              </span>
-              <span class="period">
-                <span class="lang-en">{e.period.en}</span>
-                <span class="lang-fr">{e.period.fr}</span>
-              </span>
-            </span>
-            <span class="tally" aria-hidden="true">
-              <span class="pips">
-                {Array.from({ length: e.months }, (_, m) => <i style={`--m:${m}`} />)}
-              </span>
-              <span class="lang-en">{e.months} mo</span>
-              <span class="lang-fr">{e.months} mois</span>
-            </span>
-          </span>
-        </button>
-      ))}
-    </div>
+  <ol class="timeline relative" data-animate="8">
+    <span class="rail" aria-hidden="true"></span>
+    {roles.map((e, i) => (
+      <li class={`entry group relative ${i === 0 ? "is-latest" : ""}`} style={`--i:${i}`}>
+        <span class="node" aria-hidden="true"></span>
 
-    <div class="panels">
-      {roles.map((e, i) => (
-        <div
-          role="tabpanel"
-          id={e.panel}
-          aria-labelledby={e.tab}
-          tabindex="0"
-          data-active={i === 0 ? "" : undefined}
-          class="panel rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-        >
-          <header class="panel-head mb-1">
-            <h3 class="text-lg font-semibold leading-snug tracking-tight text-[var(--text-main)]">
-              <span class="lang-en">{e.role.en}</span>
-              <span class="lang-fr">{e.role.fr}</span>
-            </h3>
-            <p class="mt-1 text-sm text-[var(--text-muted)]">
-              {e.org} · {e.location} ·
-              <time datetime={e.start} class="tabular-nums">
+        <div class="flex items-start gap-4">
+          <span class="logo">
+            <Image src={e.logo} alt={e.org} width={112} height={112} class="h-full w-full object-cover" />
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="text-lg font-semibold leading-snug tracking-tight text-[var(--text-main)]">
+                <span class="lang-en">{e.role.en}</span>
+                <span class="lang-fr">{e.role.fr}</span>
+              </h3>
+              <time datetime={e.start} class="period">
                 <span class="lang-en">{e.period.en}</span>
                 <span class="lang-fr">{e.period.fr}</span>
               </time>
-            </p>
-          </header>
+            </div>
 
-          {(["en", "fr"] as const).map((lang) => (
-            <ul class={`lang-${lang} points mt-4 flex flex-col gap-3 text-sm leading-relaxed text-[var(--text-muted)]`}>
-              {e.points[lang].map((pt) => (
-                <li>{emphasis(pt).map(({ part, bold }) => bold ? <strong class="font-semibold text-[var(--text-main)]">{part}</strong> : part)}</li>
-              ))}
-            </ul>
-          ))}
+            <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span class="font-medium text-[var(--accent)]">{e.org}</span>
+              <span class="meta">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+                {e.location}
+              </span>
+              <span class="meta">
+                <span class="lang-en">{e.months} mo</span>
+                <span class="lang-fr">{e.months} mois</span>
+              </span>
+              {i === 0 && (
+                <span class="latest">
+                  <span class="lang-en">Latest</span>
+                  <span class="lang-fr">Plus récent</span>
+                </span>
+              )}
+            </p>
+          </div>
         </div>
-      ))}
-    </div>
-  </div>
+
+        {(["en", "fr"] as const).map((lang) => (
+          <ul class={`lang-${lang} points mt-4 flex flex-col gap-2 text-sm leading-relaxed text-[var(--text-muted)]`}>
+            {e.points[lang].map((pt) => (
+              <li>{emphasis(pt).map(({ part, bold }) => bold ? <strong class="font-semibold text-[var(--text-main)]">{part}</strong> : part)}</li>
+            ))}
+          </ul>
+        ))}
+      </li>
+    ))}
+  </ol>
 </section>
 
 <style>
-  .panels {
+  .timeline {
+    --gutter: 2rem;
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    gap: 2.75rem;
+    padding-left: var(--gutter);
   }
 
-  .tablist {
-    display: none;
+  /* One continuous rail, bright at the latest role and fading toward the oldest, so the order reads as a progression. */
+  .rail {
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 5px;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 35%, var(--border)) 45%, var(--border));
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 1100ms var(--ease-out) 150ms;
+  }
+
+  .timeline.visible .rail {
+    transform: scaleY(1);
+  }
+
+  .node {
+    position: absolute;
+    top: 1.1rem;
+    left: calc(var(--gutter) * -1);
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    border: 2px solid var(--border);
+    background: var(--bg-main);
+    transition: border-color 300ms var(--ease-out), background-color 300ms var(--ease-out), transform 300ms var(--ease-out);
+  }
+
+  .is-latest .node {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .entry:hover .node {
+    border-color: var(--accent);
+    transform: scale(1.15);
+  }
+
+  .logo {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
+  }
+
+  .entry:hover .logo {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .period {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .is-latest .period {
+    color: var(--text-main);
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .latest {
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+
+  .points {
+    padding-left: calc(3rem + 1rem);
   }
 
   .points li {
     position: relative;
-    padding-left: 1.25rem;
+    padding-left: 1.125rem;
   }
 
   .points li::before {
@@ -218,297 +286,36 @@ const roles = items.map((e, i) => {
     height: 1px;
     background: var(--text-muted);
     opacity: 0.6;
+    transition: width 300ms var(--ease-out), background-color 300ms var(--ease-out), opacity 300ms var(--ease-out);
   }
 
-  .roles[data-ready] {
-    display: grid;
-    gap: 1.75rem;
-  }
-
-  .roles[data-ready] .tablist {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    border-left: 1px solid var(--border);
-  }
-
-  .roles[data-ready] .panels {
-    display: grid;
-  }
-
-  /* The tabs already show role, org, place and dates; the panel heading stays for screen readers and the no-JS view. */
-  .roles[data-ready] .panel-head {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  /* Every panel shares one grid cell, so the container is always as tall as the tallest panel and nothing below shifts on switch. */
-  .roles[data-ready] .panel {
-    grid-area: 1 / 1;
-  }
-
-  .roles[data-ready] .panel:not([data-active]) {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .roles[data-ready] .panel[data-leaving] {
-    visibility: visible;
-  }
-
-  .tab {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
-    padding: 0.875rem 1rem;
-    border-radius: 0 0.625rem 0.625rem 0;
-    text-align: left;
-  }
-
-  .logo {
-    display: block;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
-    overflow: hidden;
-    border-radius: 0.625rem;
-    border: 1px solid var(--border);
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-    transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
-  }
-
-  .tab:hover .logo {
-    transform: translateY(-1px);
-  }
-
-  .tab[aria-selected="true"] .logo {
-    border-color: var(--accent);
-  }
-
-  .tab-text {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-  }
-
-  .title {
-    font-size: 0.9875rem;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    color: var(--text-main);
-  }
-
-  .org {
-    margin-top: 0.125rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--accent);
-  }
-
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.75rem;
-    row-gap: 0.125rem;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .place {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    white-space: nowrap;
-  }
-
-  .place svg {
+  .entry:hover .points li::before {
     width: 0.75rem;
-    height: 0.75rem;
-  }
-
-  .period {
-    white-space: nowrap;
-  }
-
-  .tally {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    font-size: 0.6875rem;
-    line-height: 1;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pips {
-    display: inline-flex;
-    gap: 3px;
-  }
-
-  .pips i {
-    width: 2px;
-    height: 0.5625rem;
-    border-radius: 1px;
-    background: var(--border);
-    transition: background-color 200ms var(--ease-out);
-  }
-
-  /* Months light up one after another, so the readout reads like a tally being counted. */
-  .tab[aria-selected="true"] .pips i {
     background: var(--accent);
-    transition-delay: calc(var(--m) * 35ms);
+    opacity: 1;
   }
 
-  .indicator {
-    position: absolute;
-    top: 0;
-    left: -1px;
-    z-index: 0;
-    width: var(--w, 0);
-    height: var(--h, 0);
-    transform: translate3d(var(--x, 0), var(--y, 0), 0);
-    border-radius: 0 0.625rem 0.625rem 0;
-    background: var(--bg-alt);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-
-  .roles[data-settled] .indicator {
-    transition: transform 420ms var(--ease-drawer), width 420ms var(--ease-drawer), height 420ms var(--ease-drawer);
-  }
-
-  @media (min-width: 768px) {
-    .roles[data-ready] .tablist {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.5rem;
-      border-left: 0;
-      border-bottom: 1px solid var(--border);
+  @media (max-width: 639px) {
+    .timeline {
+      --gutter: 1.5rem;
+      gap: 2.25rem;
     }
 
-    .tab {
-      flex-direction: column;
-      gap: 0.75rem;
-      padding: 1rem 1rem 1.125rem;
-      border-radius: 0.625rem 0.625rem 0 0;
-    }
-
-    .logo {
-      width: 3rem;
-      height: 3rem;
-    }
-
-    .title {
-      font-size: 1.0625rem;
-    }
-
-    .indicator {
-      left: 0;
-      border-radius: 0.625rem 0.625rem 0 0;
-      box-shadow: inset 0 -2px 0 var(--accent);
+    .points {
+      padding-left: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .roles[data-settled] .indicator,
+    .rail {
+      transform: none;
+      transition: none;
+    }
+
+    .node,
     .logo,
-    .pips i,
-    .tab[aria-selected="true"] .pips i {
+    .points li::before {
       transition: none;
     }
   }
 </style>
-
-<script>
-  const root = document.querySelector<HTMLElement>("[data-roles]");
-
-  if (root) {
-    const tablist = root.querySelector<HTMLElement>('[role="tablist"]')!;
-    const indicator = root.querySelector<HTMLElement>("[data-indicator]")!;
-    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")!)!);
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const horizontal = matchMedia("(min-width: 768px)");
-    const ease = getComputedStyle(root).getPropertyValue("--ease-out").trim() || "ease-out";
-    const steps: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-    let current = 0;
-
-    const place = () => {
-      const tab = tabs[current];
-      indicator.style.setProperty("--x", `${tab.offsetLeft}px`);
-      indicator.style.setProperty("--y", `${tab.offsetTop}px`);
-      indicator.style.setProperty("--w", `${tab.offsetWidth}px`);
-      indicator.style.setProperty("--h", `${tab.offsetHeight}px`);
-    };
-
-    const orient = () => tablist.setAttribute("aria-orientation", horizontal.matches ? "horizontal" : "vertical");
-
-    const select = (next: number) => {
-      if (next === current) return;
-      const dir = next > current ? 1 : -1;
-      const outgoing = panels[current];
-      const incoming = panels[next];
-
-      panels.forEach((panel) => panel.getAnimations().forEach((a) => a.cancel()));
-      tabs.forEach((tab, i) => {
-        tab.setAttribute("aria-selected", String(i === next));
-        tab.tabIndex = i === next ? 0 : -1;
-      });
-      outgoing.removeAttribute("data-active");
-      incoming.setAttribute("data-active", "");
-      current = next;
-      place();
-
-      if (reduceMotion.matches) return;
-
-      outgoing.setAttribute("data-leaving", "");
-      const exit = outgoing.animate(
-        [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${-6 * dir}px)` }],
-        { duration: 180, easing: ease }
-      );
-      exit.onfinish = exit.oncancel = () => outgoing.removeAttribute("data-leaving");
-
-      incoming.animate(
-        [{ opacity: 0, transform: `translateY(${10 * dir}px)` }, { opacity: 1, transform: "none" }],
-        { duration: 380, delay: 40, easing: ease, fill: "backwards" }
-      );
-    };
-
-    tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
-
-    tablist.addEventListener("keydown", (event) => {
-      const last = tabs.length - 1;
-      const next =
-        event.key in steps ? (current + steps[event.key] + tabs.length) % tabs.length
-        : event.key === "Home" ? 0
-        : event.key === "End" ? last
-        : null;
-      if (next === null) return;
-      event.preventDefault();
-      tabs[next].focus();
-      select(next);
-    });
-
-    root.setAttribute("data-ready", "");
-    orient();
-    place();
-    horizontal.addEventListener("change", orient);
-
-    const observer = new ResizeObserver(place);
-    observer.observe(tablist);
-    tabs.forEach((tab) => observer.observe(tab));
-
-    requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute("data-settled", "")));
-  }
-</script>
