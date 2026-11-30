@@ -70,30 +70,27 @@ const projects = [
     </h2>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+  <div class="grid grid-cols-1 gap-x-10 gap-y-9 md:grid-cols-2">
     {projects.map((project, i) => (
       <article
-        data-animate={String(11 + i)}
-        class="card p-6 flex flex-col justify-between"
+        data-animate
+        class="flex flex-col justify-between border-t border-[var(--border)] pt-5"
       >
         <div>
-          <h3 class="text-lg font-semibold mb-2 text-[var(--text-main)]">
+          <h3 class="mb-2 flex items-baseline gap-3 text-lg font-semibold text-[var(--text-main)]">
+            <span class="label tabular-nums !text-[var(--accent)]" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             {project.title}
           </h3>
           <p class="muted text-sm mb-4 leading-relaxed" style="max-width: 45ch;">
             <span class="lang-en">{project.description.en}</span>
             <span class="lang-fr">{project.description.fr}</span>
           </p>
-          <div class="flex flex-wrap gap-2 mb-4">
-            {project.tech.map((t) => (
-              <span class="text-xs px-2.5 py-1 rounded-md bg-[var(--bg-main)] text-[var(--text-muted)] border border-[var(--border)]">
-                {t}
-              </span>
-            ))}
-          </div>
+          <p class="text-xs tabular-nums text-[var(--text-muted)]">
+            {project.tech.join(" · ")}
+          </p>
         </div>
 
-        <div class="flex gap-5 text-sm pt-2 border-t border-[var(--border)]">
+        <div class="mt-5 flex gap-5 text-sm">
           {project.demo && (
             <a href={project.demo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 no-underline text-[var(--text-muted)] hover:text-[var(--accent)]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
