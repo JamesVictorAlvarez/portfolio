@@ -110,6 +110,12 @@ const items: Hackathon[] = [
   }
 ];
 
+const logoScale = new Map<ImageMetadata, number>([
+  [conuhacks9, 1.55],
+  [dingo, 1.12],
+  [udemGame, 1.2],
+]);
+
 const years = [...new Set(items.map((e) => e.year))].map((year) => ({
   year,
   events: items.filter((e) => e.year === year)
@@ -129,48 +135,50 @@ const years = [...new Set(items.map((e) => e.year))].map((year) => ({
 
   <div class="spine relative">
     {years.map(({ year, events }) => (
-      <div class="year flex flex-col items-center">
-        <span class="relative z-10 my-5 rounded-full border border-[var(--border)] bg-[var(--bg-main)] px-4 py-1 text-xs font-semibold tracking-widest text-[var(--accent)] tabular-nums">
-          {year}
-        </span>
+      <div class="year">
+        <div class="flex md:justify-center">
+          <span class="year-label relative z-10 my-5 w-11 bg-[var(--bg-main)] py-1 text-center text-xs font-semibold tracking-widest text-[var(--accent)] tabular-nums md:w-auto md:px-3">
+            {year}
+          </span>
+        </div>
 
-        <div class={`grid w-full gap-4 ${events.length > 1 ? "md:grid-cols-2" : "md:w-[calc(50%-0.5rem)]"}`}>
+        <div class="flex flex-col gap-10">
           {events.map((e) => {
             const index = items.indexOf(e);
+            const side = index % 2 === 0 ? "md:mr-auto md:text-right" : "md:ml-auto";
             return (
               <article
-                data-animate={String(16 + index)}
-                class={`event card group relative z-10 w-full p-5 sm:px-6 ${e.award ? "is-winner" : ""}`}
+                data-animate
+                class={`event group pointer-events-none relative pl-16 md:pl-0 ${e.award ? "is-winner" : ""}`}
               >
-                <header class="flex flex-wrap items-center gap-x-4 gap-y-3">
-                  <div class="medallion flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-main)] p-1.5 transition-colors duration-300 group-hover:border-[var(--accent)]">
-                    <div class="flex h-full w-full items-center overflow-hidden">
-                      <Image
-                        src={e.logo}
-                        alt={`${e.role} logo`}
-                        width={e.logoCrop ? 360 : 96}
-                        height={96}
-                        fit="inside"
-                        class={`${e.logoCrop ? "h-[115%] w-auto max-w-none" : "h-full w-full object-contain"} opacity-90 transition-opacity duration-300 group-hover:opacity-100`}
-                      />
-                    </div>
-                  </div>
-                  <div class="min-w-[11rem] flex-1">
-                    <h3 class="text-base font-semibold leading-tight text-[var(--text-main)]">
-                      {e.role}
-                    </h3>
-                    <p class="mt-0.5 text-sm text-[var(--text-muted)]">
-                      {e.org}
-                      <span class="whitespace-nowrap">
-                        <span class="mx-1.5 opacity-50" aria-hidden="true">·</span>
-                        <span class="lang-en">{e.period.en}</span>
-                        <span class="lang-fr">{e.period.fr}</span>
-                      </span>
-                    </p>
-                  </div>
+                <span class="node pointer-events-auto">
+                  <Image
+                    src={e.logo}
+                    alt={`${e.role} logo`}
+                    width={96}
+                    height={96}
+                    fit="cover"
+                    position={e.logoCrop ?? "center"}
+                    class="h-full w-full object-cover"
+                    style={logoScale.has(e.logo) ? `transform: scale(${logoScale.get(e.logo)})` : undefined}
+                  />
+                </span>
+
+                <div class={`pointer-events-auto pt-1 md:w-[calc(50%-2.25rem)] ${side}`}>
+                  <h3 class="text-base font-semibold leading-tight text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--accent)]">
+                    {e.role}
+                  </h3>
+                  <p class="mt-0.5 text-sm text-[var(--text-muted)]">
+                    {e.org}
+                    <span class="whitespace-nowrap">
+                      <span class="mx-1.5 opacity-50" aria-hidden="true">·</span>
+                      <span class="lang-en">{e.period.en}</span>
+                      <span class="lang-fr">{e.period.fr}</span>
+                    </span>
+                  </p>
                   {e.award && (
-                    <p class="award inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-[var(--accent-warn)]">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <p class={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-warn)] ${index % 2 === 0 ? "md:justify-end" : ""}`}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
                         <path d="M17 5h2.5a1.5 1.5 0 0 1 0 3H17M7 5H4.5a1.5 1.5 0 0 0 0 3H7" />
                       </svg>
@@ -178,14 +186,14 @@ const years = [...new Set(items.map((e) => e.year))].map((year) => ({
                       <span class="lang-fr">{e.award.fr}</span>
                     </p>
                   )}
-                </header>
 
-                <div class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-                  <div class="lang-en flex flex-col space-y-1.5">
-                    {e.points.en.map((pt) => <p>{pt}</p>)}
-                  </div>
-                  <div class="lang-fr flex flex-col space-y-1.5">
-                    {e.points.fr.map((pt) => <p>{pt}</p>)}
+                  <div class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <div class="lang-en flex flex-col space-y-1.5">
+                      {e.points.en.map((pt) => <p>{pt}</p>)}
+                    </div>
+                    <div class="lang-fr flex flex-col space-y-1.5">
+                      {e.points.fr.map((pt) => <p>{pt}</p>)}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -203,7 +211,7 @@ const years = [...new Set(items.map((e) => e.year))].map((year) => ({
     position: absolute;
     top: 0;
     bottom: -3rem;
-    left: 50%;
+    left: 22px;
     width: 1px;
     transform: translateX(-50%);
     background: linear-gradient(
@@ -216,32 +224,44 @@ const years = [...new Set(items.map((e) => e.year))].map((year) => ({
     );
   }
 
-  .year:first-child > span {
+  @media (min-width: 768px) {
+    .spine::before {
+      left: 50%;
+    }
+  }
+
+  .year:first-child .year-label {
     margin-top: 0;
   }
 
-  .event {
-    transition: border-color 0.3s var(--ease-out), opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  .node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--bg-main);
+    box-shadow: 0 0 0 6px var(--bg-main);
+    transition: border-color 0.3s var(--ease-out);
   }
 
-  .event.visible:hover {
-    transform: translateY(-2px);
-  }
-
-  .is-winner .medallion {
-    border-color: color-mix(in srgb, var(--accent-warn) 60%, var(--border));
-  }
-
-  .award {
-    border-color: color-mix(in srgb, var(--accent-warn) 40%, transparent);
-    background-color: color-mix(in srgb, var(--accent-warn) 10%, transparent);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .event,
-    .event.visible:hover {
-      transition: border-color 0.3s;
-      transform: none;
+  @media (min-width: 768px) {
+    .node {
+      left: 50%;
+      transform: translateX(-50%);
     }
+  }
+
+  .event:hover .node {
+    border-color: var(--accent);
+  }
+
+  .is-winner .node,
+  .is-winner:hover .node {
+    border-color: var(--accent-warn);
   }
 </style>

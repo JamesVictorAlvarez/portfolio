@@ -167,17 +167,6 @@ body {
   color: var(--text-muted);
 }
 
-/* ── Cards ── */
-.card {
-  background-color: var(--bg-alt);
-  border: 1px solid var(--border);
-  @apply rounded-xl transition-colors duration-200;
-}
-
-.card:hover {
-  border-color: var(--accent);
-}
-
 /* ── Divider ── */
 .divider {
   border-color: var(--border);
@@ -269,7 +258,6 @@ html.theme-sepia .bg-dither {
 /* ── Interactive element transitions (scoped, not blanket *) ── */
 a:not(nav a),
 button,
-.card,
 input,
 textarea,
 select {
