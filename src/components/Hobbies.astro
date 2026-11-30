@@ -1,13 +1,19 @@
 ---
-type Track = { id: string; title: string; artist: string; cover: string };
+type Track = { id: string; title: string; artist: string; cover: string; preview: string };
 
 const tracks: Track[] = [
-  { id: "5vPUv0xziXbV4lnWeVNXNq", title: "Roommates", artist: "Malcolm Todd", cover: "https://i.scdn.co/image/ab67616d00001e022c1f34ecc1929fb59908aad1" },
-  { id: "2F4KHedLtAn8gCvJdViqJQ", title: "한숨", artist: "GRACE, 손아름", cover: "https://i.scdn.co/image/ab67616d00001e02630c7cc00ddd7216d36bb00b" },
-  { id: "312z6PZ8wwREck8613PkJk", title: "A Couple Minutes", artist: "Olivia Dean", cover: "https://i.scdn.co/image/ab67616d00001e029a336bfb6d40bbd90a507417" },
-  { id: "5e0b9LgOfi3aJSKXFcOWRe", title: "Beanie", artist: "Chezile", cover: "https://i.scdn.co/image/ab67616d00001e029d181176cafa856a3c8b5537" },
-  { id: "7AaCqnFCdfEKesBwSzS8NQ", title: "Bodies", artist: "keshi", cover: "https://i.scdn.co/image/ab67616d00001e02617997bc09bb7fa23624eff5" },
-];
+  { id: "5vPUv0xziXbV4lnWeVNXNq", title: "Roommates", artist: "Malcolm Todd", cover: "ab67616d00001e022c1f34ecc1929fb59908aad1", preview: "397111bcb5524a5cb6db4da0068953c829273990" },
+  { id: "2F4KHedLtAn8gCvJdViqJQ", title: "한숨", artist: "GRACE, 손아름", cover: "ab67616d00001e02630c7cc00ddd7216d36bb00b", preview: "a09d9180e5183fbe653b7686be43aec7e2a5b50a" },
+  { id: "312z6PZ8wwREck8613PkJk", title: "A Couple Minutes", artist: "Olivia Dean", cover: "ab67616d00001e029a336bfb6d40bbd90a507417", preview: "2f531ccd25ea6e732a9730d3686a61ac14b2d912" },
+  { id: "5e0b9LgOfi3aJSKXFcOWRe", title: "Beanie", artist: "Chezile", cover: "ab67616d00001e029d181176cafa856a3c8b5537", preview: "ccad9b5217f49180db21e8f66aca2b9f63dc171e" },
+  { id: "7AaCqnFCdfEKesBwSzS8NQ", title: "Bodies", artist: "keshi", cover: "ab67616d00001e02617997bc09bb7fa23624eff5", preview: "a66ca9e7f59bce72389d94c8d81bde9e874d5940" },
+].map((t) => ({
+  ...t,
+  cover: `https://i.scdn.co/image/${t.cover}`,
+  preview: `https://p.scdn.co/mp3-preview/${t.preview}`,
+}));
+
+const first = tracks[0];
 ---
 <section id="hobbies" class="section container-narrow flex flex-col pt-12 overflow-hidden">
   <div class="mb-10 animate-fade-in">
@@ -21,42 +27,60 @@ const tracks: Track[] = [
     </h2>
   </div>
 
-  <!-- Music -->
   <div class="music mb-14">
     <p class="label mb-6">
       <span class="lang-en">On repeat</span>
       <span class="lang-fr">En boucle</span>
     </p>
-    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-8 md:grid md:grid-cols-5 md:gap-x-5">
-      {tracks.map((t) => (
-        <li class="w-36 md:w-auto">
-          <a
-            href={`https://open.spotify.com/track/${t.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${t.title} by ${t.artist} on Spotify`}
-            class="record group block no-underline"
-          >
-            <span class="disc">
-              <span class="spin">
-                <img
-                  src={t.cover}
-                  width="300"
-                  height="300"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  class="label-art"
-                />
-                <span class="spindle"></span>
-              </span>
-            </span>
-            <span class="mt-4 block truncate text-center text-sm font-semibold text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--accent)] group-focus-visible:text-[var(--accent)]">{t.title}</span>
-            <span class="mt-0.5 block truncate text-center text-xs text-[var(--text-muted)]">{t.artist}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+
+    <div id="player" class="player">
+      <div class="stage">
+        <img class="cover" src={first.cover} width="300" height="300" alt="" decoding="async" />
+        <div class="min-w-0">
+          <p class="kicker">
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="lang-en">Track <span class="track-n">1</span> of {tracks.length}</span>
+            <span class="lang-fr">Piste <span class="track-n">1</span> sur {tracks.length}</span>
+          </p>
+          <a class="track-title" href={`https://open.spotify.com/track/${first.id}`} target="_blank" rel="noopener noreferrer">{first.title}</a>
+          <p class="track-artist">{first.artist}</p>
+          <div class="controls">
+            <button type="button" class="skip" data-step="-1" data-aria-label-en="Previous track" data-aria-label-fr="Piste précédente" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5.5v13L9 12z" /></svg>
+            </button>
+            <button type="button" class="play" data-aria-label-en="Play preview" data-aria-label-fr="Écouter un extrait" aria-label="Play preview">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+            </button>
+            <button type="button" class="skip" data-step="1" data-aria-label-en="Next track" data-aria-label-fr="Piste suivante" aria-label="Next track">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5.5v13L15 12z" /></svg>
+            </button>
+            <span class="progress" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-aria-label-en="Seek" data-aria-label-fr="Position" aria-label="Seek"><i></i></span>
+            <span class="time">0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="queue">
+        {tracks.map((t, i) => (
+          <li>
+            <button
+              type="button"
+              class:list={["queue-item", { "is-current": i === 0 }]}
+              data-id={t.id}
+              data-title={t.title}
+              data-artist={t.artist}
+              data-cover={t.cover}
+              data-preview={t.preview}
+              aria-label={`${t.title}, ${t.artist}`}
+            >
+              <img src={t.cover} width="300" height="300" alt="" loading="lazy" decoding="async" />
+              <span>{t.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 
   <!-- Movies -->
@@ -348,102 +372,355 @@ const tracks: Track[] = [
   initMovies();
 </script>
 
-<style>
-  .record:focus-visible {
-    outline: none;
+<script>
+  function initPlayer() {
+    const root = document.getElementById("player");
+    if (!root) return;
+
+    const items = Array.from(root.querySelectorAll<HTMLButtonElement>(".queue-item"));
+    const cover = root.querySelector<HTMLImageElement>(".cover")!;
+    const title = root.querySelector<HTMLAnchorElement>(".track-title")!;
+    const artist = root.querySelector<HTMLElement>(".track-artist")!;
+    const numbers = root.querySelectorAll<HTMLElement>(".track-n");
+    const play = root.querySelector<HTMLButtonElement>(".play")!;
+    const progress = root.querySelector<HTMLElement>(".progress")!;
+    const fill = progress.querySelector<HTMLElement>("i")!;
+    const time = root.querySelector<HTMLElement>(".time")!;
+    const audio = new Audio();
+    audio.preload = "none";
+    let current = 0;
+
+    const lang = () => document.documentElement.getAttribute("lang") || "en";
+
+    function select(index: number) {
+      current = (index + items.length) % items.length;
+      const { id, title: name, artist: by, cover: art, preview } = items[current].dataset;
+      cover.src = art ?? "";
+      title.textContent = name ?? "";
+      title.href = `https://open.spotify.com/track/${id}`;
+      artist.textContent = by ?? "";
+      numbers.forEach((n) => (n.textContent = String(current + 1)));
+      items.forEach((item, i) => item.classList.toggle("is-current", i === current));
+      audio.src = preview ?? "";
+      sync();
+    }
+
+    function sync() {
+      const playing = !audio.paused;
+      root!.classList.toggle("is-playing", playing);
+      const label = playing ? { en: "Pause preview", fr: "Mettre en pause" } : { en: "Play preview", fr: "Écouter un extrait" };
+      play.setAttribute("aria-label", lang() === "fr" ? label.fr : label.en);
+      const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+      fill.style.width = `${ratio * 100}%`;
+      progress.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+      time.textContent = `0:${String(Math.floor(audio.currentTime)).padStart(2, "0")}`;
+    }
+
+    function toggle() {
+      if (!audio.src) audio.src = items[current].dataset.preview ?? "";
+      if (audio.paused) audio.play().catch(sync);
+      else audio.pause();
+    }
+
+    function seek(ratio: number) {
+      if (!audio.duration) return;
+      audio.currentTime = Math.min(Math.max(ratio, 0), 1) * audio.duration;
+    }
+
+    play.addEventListener("click", toggle);
+    root.querySelectorAll<HTMLButtonElement>(".skip").forEach((skip) =>
+      skip.addEventListener("click", () => {
+        const wasPlaying = !audio.paused;
+        select(current + Number(skip.dataset.step));
+        if (wasPlaying) audio.play().catch(sync);
+      })
+    );
+    items.forEach((item, i) =>
+      item.addEventListener("click", () => {
+        if (i === current) return toggle();
+        select(i);
+        audio.play().catch(sync);
+      })
+    );
+    progress.addEventListener("click", (e) => {
+      const rect = progress.getBoundingClientRect();
+      seek((e.clientX - rect.left) / rect.width);
+    });
+    progress.addEventListener("keydown", (e) => {
+      if (!audio.duration) return;
+      const step = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
+      if (!step) return;
+      e.preventDefault();
+      seek((audio.currentTime + step) / audio.duration);
+    });
+
+    ["play", "pause", "timeupdate", "loadedmetadata"].forEach((type) => audio.addEventListener(type, sync));
+    audio.addEventListener("ended", () => {
+      select(current + 1);
+      audio.play().catch(sync);
+    });
+
+    const updateLabels = () => {
+      root.querySelectorAll<HTMLElement>("[data-aria-label-en]").forEach((el) => {
+        const value = el.getAttribute(`data-aria-label-${lang()}`);
+        if (value) el.setAttribute("aria-label", value);
+      });
+      sync();
+    };
+    window.addEventListener("lang-change", updateLabels);
+    updateLabels();
   }
 
-  .disc {
-    position: relative;
-    display: block;
+  initPlayer();
+</script>
+
+<style>
+  .stage {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .cover {
+    width: 100%;
     aspect-ratio: 1;
     border-radius: 9999px;
-    box-shadow: 0 0 0 1px var(--border), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
-    transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border), 0 14px 30px -16px rgba(0, 0, 0, 0.7);
   }
 
-  .record:focus-visible .disc {
-    box-shadow: 0 0 0 2px var(--accent), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
   }
 
-  .spin {
-    position: absolute;
-    inset: 0;
+  .bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  .bars i {
+    width: 3px;
+    height: 30%;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
+  .track-title {
+    display: block;
+    margin: 0.2rem 0 0.1rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track-title:not(:hover) {
+    color: var(--text-main);
+    text-decoration-color: transparent;
+  }
+
+  .track-artist {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .controls svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 9999px;
-    background:
-      radial-gradient(circle, transparent 0 47%, rgba(255, 255, 255, 0.06) 47.5% 48%, transparent 48.5% 92%, rgba(255, 255, 255, 0.07) 93% 93.5%, transparent 94%),
-      repeating-radial-gradient(circle at center, #101013 0 1.5px, #212127 1.5px 2.5px);
+    background: var(--accent);
+    color: var(--bg-main);
+    cursor: pointer;
   }
 
-  .disc::after {
+  .play:hover {
+    background: var(--accent-hover);
+  }
+
+  .play:active {
+    transform: scale(0.94);
+  }
+
+  .pause-icon,
+  .is-playing .play-icon {
+    display: none;
+  }
+
+  .is-playing .pause-icon {
+    display: block;
+  }
+
+  .skip {
+    display: grid;
+    padding: 0.2rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .skip:hover {
+    color: var(--text-main);
+  }
+
+  .progress {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--border);
+    cursor: pointer;
+  }
+
+  .progress::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    pointer-events: none;
-    background: conic-gradient(
-      from 20deg,
-      transparent 0 8%,
-      rgba(255, 255, 255, 0.16) 14%,
-      transparent 22% 58%,
-      rgba(255, 255, 255, 0.12) 64%,
-      transparent 72%
-    );
+    inset: -8px 0;
   }
 
-  .label-art {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 45%;
-    height: 45%;
-    transform: translate(-50%, -50%);
+  .progress i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
+  .time {
+    min-width: 2.2rem;
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .play:focus-visible,
+  .skip:focus-visible,
+  .progress:focus-visible,
+  .queue-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.75rem;
+  }
+
+  .queue-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: 3.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .queue-item img {
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 9999px;
     object-fit: cover;
+    opacity: 0.55;
+    transition: opacity 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), transform 0.25s var(--ease-out);
   }
 
-  .spindle {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 5%;
-    height: 5%;
-    transform: translate(-50%, -50%);
-    border-radius: 9999px;
-    background: var(--bg-main);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  .queue-item:hover img {
+    opacity: 1;
+    transform: translateY(-2px);
   }
 
-  @media (hover: hover) {
-    .record:hover .disc {
-      transform: translateY(-4px);
+  .queue-item.is-current img {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 3.5px var(--accent);
+  }
+
+  .queue-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .queue-item.is-current span {
+    color: var(--text-main);
+  }
+
+  @media (max-width: 639px) {
+    .stage {
+      grid-template-columns: 6.5rem 1fr;
+      gap: 1.1rem;
     }
-  }
 
-  .record:focus-visible .disc {
-    transform: translateY(-4px);
+    .track-title {
+      font-size: 1.25rem;
+    }
+
+    .controls {
+      gap: 0.6rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .record:hover .spin,
-    .record:focus-visible .spin {
-      animation: spin 4s linear infinite;
+    .is-playing .cover {
+      animation: spin 14s linear infinite;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .disc {
-      transition: box-shadow 0.4s var(--ease-out);
+    .is-playing .bars i {
+      animation: eq 0.9s ease-in-out infinite;
     }
-    .record:hover .disc,
-    .record:focus-visible .disc {
-      transform: none;
+
+    .is-playing .bars i:nth-child(2) {
+      animation-delay: -0.3s;
+    }
+
+    .is-playing .bars i:nth-child(3) {
+      animation-delay: -0.6s;
     }
   }
 
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @keyframes eq {
+    0%,
+    100% {
+      height: 25%;
+    }
+    50% {
+      height: 100%;
     }
   }
 </style>
