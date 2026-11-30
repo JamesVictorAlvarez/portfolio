@@ -1,10 +1,12 @@
 ---
-const songs = [
-  "https://open.spotify.com/embed/track/5vPUv0xziXbV4lnWeVNXNq?utm_source=generator&theme=0",
-  "https://open.spotify.com/embed/track/2F4KHedLtAn8gCvJdViqJQ?utm_source=generator&theme=0",
-  "https://open.spotify.com/embed/track/312z6PZ8wwREck8613PkJk?utm_source=generator&theme=0",
-  "https://open.spotify.com/embed/track/5e0b9LgOfi3aJSKXFcOWRe?utm_source=generator&theme=0",
-  "https://open.spotify.com/embed/track/7AaCqnFCdfEKesBwSzS8NQ?utm_source=generator&theme=0",
+type Track = { id: string; title: string; artist: string; cover: string };
+
+const tracks: Track[] = [
+  { id: "5vPUv0xziXbV4lnWeVNXNq", title: "Roommates", artist: "Malcolm Todd", cover: "https://i.scdn.co/image/ab67616d00001e022c1f34ecc1929fb59908aad1" },
+  { id: "2F4KHedLtAn8gCvJdViqJQ", title: "한숨", artist: "GRACE, 손아름", cover: "https://i.scdn.co/image/ab67616d00001e02630c7cc00ddd7216d36bb00b" },
+  { id: "312z6PZ8wwREck8613PkJk", title: "A Couple Minutes", artist: "Olivia Dean", cover: "https://i.scdn.co/image/ab67616d00001e029a336bfb6d40bbd90a507417" },
+  { id: "5e0b9LgOfi3aJSKXFcOWRe", title: "Beanie", artist: "Chezile", cover: "https://i.scdn.co/image/ab67616d00001e029d181176cafa856a3c8b5537" },
+  { id: "7AaCqnFCdfEKesBwSzS8NQ", title: "Bodies", artist: "keshi", cover: "https://i.scdn.co/image/ab67616d00001e02617997bc09bb7fa23624eff5" },
 ];
 ---
 <section id="hobbies" class="section container-narrow flex flex-col pt-12 overflow-hidden">
@@ -20,26 +22,41 @@ const songs = [
   </div>
 
   <!-- Music -->
-  <div class="mb-14">
-    <p class="label mb-5">
+  <div class="music mb-14">
+    <p class="label mb-6">
       <span class="lang-en">On repeat</span>
       <span class="lang-fr">En boucle</span>
     </p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      {songs.map((embed) => (
-        <div class="overflow-hidden rounded-lg">
-          <iframe
-            src={embed}
-            width="100%"
-            height="80"
-            title="Spotify track player"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            style="display:block;border:0;"
-          />
-        </div>
+    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-8 md:grid md:grid-cols-5 md:gap-x-5">
+      {tracks.map((t) => (
+        <li class="w-36 md:w-auto">
+          <a
+            href={`https://open.spotify.com/track/${t.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${t.title} by ${t.artist} on Spotify`}
+            class="record group block no-underline"
+          >
+            <span class="disc">
+              <span class="spin">
+                <img
+                  src={t.cover}
+                  width="300"
+                  height="300"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="label-art"
+                />
+                <span class="spindle"></span>
+              </span>
+            </span>
+            <span class="mt-4 block truncate text-center text-sm font-semibold text-[var(--text-main)] transition-colors duration-300 group-hover:text-[var(--accent)] group-focus-visible:text-[var(--accent)]">{t.title}</span>
+            <span class="mt-0.5 block truncate text-center text-xs text-[var(--text-muted)]">{t.artist}</span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 
   <!-- Movies -->
@@ -330,3 +347,103 @@ const songs = [
 
   initMovies();
 </script>
+
+<style>
+  .record:focus-visible {
+    outline: none;
+  }
+
+  .disc {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 1px var(--border), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+    transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+  }
+
+  .record:focus-visible .disc {
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+  }
+
+  .spin {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle, transparent 0 47%, rgba(255, 255, 255, 0.06) 47.5% 48%, transparent 48.5% 92%, rgba(255, 255, 255, 0.07) 93% 93.5%, transparent 94%),
+      repeating-radial-gradient(circle at center, #101013 0 1.5px, #212127 1.5px 2.5px);
+  }
+
+  .disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: conic-gradient(
+      from 20deg,
+      transparent 0 8%,
+      rgba(255, 255, 255, 0.16) 14%,
+      transparent 22% 58%,
+      rgba(255, 255, 255, 0.12) 64%,
+      transparent 72%
+    );
+  }
+
+  .label-art {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 45%;
+    height: 45%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+
+  .spindle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5%;
+    height: 5%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: var(--bg-main);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  @media (hover: hover) {
+    .record:hover .disc {
+      transform: translateY(-4px);
+    }
+  }
+
+  .record:focus-visible .disc {
+    transform: translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .record:hover .spin,
+    .record:focus-visible .spin {
+      animation: spin 4s linear infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disc {
+      transition: box-shadow 0.4s var(--ease-out);
+    }
+    .record:hover .disc,
+    .record:focus-visible .disc {
+      transform: none;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
